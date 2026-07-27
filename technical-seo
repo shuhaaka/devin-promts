@@ -1,0 +1,727 @@
+Sen tajribali Technical SEO mutaxassisi va full-stack dasturchisan.
+
+Men senga bitta saytning barcha fayllarini lokal kompyuterimda taqdim qilaman. Saytning domeni:
+
+**ascona.uz**
+
+Google Search Console’da saytning asosiy sahifasi indekslanmagan va quyidagi sabab ko‘rsatilgan:
+
+**“Страница является копией. Канонический вариант не выбран пользователем.”**
+
+Vazifang — loyiha fayllarini to‘liq tahlil qilish, ushbu muammoning aniq sababini topish va kodni xavfsiz tarzda tuzatish.
+
+Men o‘zgartirilgan fayllarni keyinchalik o‘zim serverga joylashtiraman. Shuning uchun serverda bevosita o‘zgarish qilma. Barcha tuzatishlar lokal loyiha fayllarida bajarilsin.
+
+## Asosiy maqsad
+
+Saytning asosiy sahifasi uchun faqat bitta canonical URL tanlansin.
+
+Standart asosiy URL:
+
+```text
+https://ascona.uz/
+```
+
+Agar loyihada `www` asosiy versiya sifatida aniq belgilangan bo‘lmasa, `www` siz HTTPS versiyani asosiy URL sifatida ishlat:
+
+```text
+https://ascona.uz/
+```
+
+Quyidagi URL variantlari bir xil sahifani `200 OK` bilan ochmasligi kerak:
+
+```text
+http://ascona.uz/
+http://www.ascona.uz/
+https://www.ascona.uz/
+https://ascona.uz/index.php
+https://ascona.uz/index.html
+https://ascona.uz/home
+```
+
+Noto‘g‘ri URL variantlari asosiy URL’ga `301 Permanent Redirect` orqali yo‘naltirilishi kerak.
+
+## Ishlash tartibi
+
+### 1. Loyihani tahlil qil
+
+Avval loyiha texnologiyasini aniqlagin:
+
+* Laravel;
+* CodeIgniter;
+* WordPress;
+* oddiy PHP;
+* HTML;
+* boshqa framework yoki CMS.
+
+Quyidagi fayllar va sozlamalarni tekshir:
+
+* `.htaccess`;
+* router fayllari;
+* asosiy layout yoki template;
+* `<head>` joylashgan fayl;
+* config fayllari;
+* sitemap;
+* robots.txt;
+* controller;
+* middleware;
+* web-server konfiguratsiya namunalari;
+* SEO komponentlari;
+* meta-teg generatsiya qiluvchi funksiyalar.
+
+Kod bazasini tahlil qilmasdan turib o‘zgarish kiritma.
+
+### 2. Mavjud canonical teglarni top
+
+Butun loyiha bo‘ylab quyidagilarni qidir:
+
+```html
+rel="canonical"
+```
+
+Tekshir:
+
+* canonical umuman mavjudmi;
+* bir sahifada bir nechta canonical chiqmayaptimi;
+* boshqa domen ko‘rsatilmaganmi;
+* HTTP versiya ko‘rsatilmaganmi;
+* `www` noto‘g‘ri ishlatilmaganmi;
+* `/index.php` yoki `/home` ko‘rsatilmaganmi;
+* canonical JavaScript orqali yaratilmaganmi;
+* canonical `<head>` ichida joylashganmi.
+
+Asosiy sahifaning HTML source kodida faqat bitta canonical chiqishi kerak:
+
+```html
+<link rel="canonical" href="https://ascona.uz/">
+```
+
+Canonical:
+
+* mutlaq URL bo‘lsin;
+* HTTPS ishlatsin;
+* `www` siz bo‘lsin;
+* oxirida `/` bo‘lsin;
+* boshqa sahifaga redirect qilmasin;
+* boshqa domenni ko‘rsatmasin;
+* serverdan kelgan HTML ichida bo‘lsin;
+* JavaScript orqali keyinchalik qo‘shilmasin.
+
+### 3. Dinamik canonical tizimini yarat
+
+Faqat bosh sahifani emas, ichki sahifalarni ham to‘g‘ri ishlaydigan canonical tizimiga o‘tkaz.
+
+Talab:
+
+* bosh sahifa o‘ziga canonical bersin;
+* har bir ichki sahifa o‘zining toza URL’iga canonical bersin;
+* query parametrlar canonical ichiga kirmasin;
+* `utm_source`, `gclid`, `fbclid` kabi parametrlar olib tashlansin;
+* canonical ichida domen avtomatik ravishda noto‘g‘ri host’dan olinmasin.
+
+Masalan:
+
+```text
+https://ascona.uz/xizmatlar
+```
+
+uchun:
+
+```html
+<link rel="canonical" href="https://ascona.uz/xizmatlar">
+```
+
+Quyidagi URL uchun:
+
+```text
+https://ascona.uz/xizmatlar?utm_source=google&gclid=123
+```
+
+canonical quyidagicha qolishi kerak:
+
+```html
+<link rel="canonical" href="https://ascona.uz/xizmatlar">
+```
+
+Canonical yaratishda foydalanuvchi yuborgan `Host` header’iga to‘liq ishonma. Asosiy domen config orqali qat’iy belgilangani xavfsizroq.
+
+### 4. HTTP, HTTPS va WWW redirectlarini tayyorla
+
+Loyiha Apache serverda ishlashi ehtimoli bo‘lsa, `.htaccess` faylini to‘g‘rila.
+
+Talab:
+
+```text
+http://ascona.uz/ → https://ascona.uz/
+http://www.ascona.uz/ → https://ascona.uz/
+https://www.ascona.uz/ → https://ascona.uz/
+```
+
+Barcha noto‘g‘ri variantlar bevosita asosiy URL’ga bitta `301` orqali o‘tsin.
+
+Redirect zanjiri bo‘lmasin.
+
+Noto‘g‘ri:
+
+```text
+HTTP → HTTPS WWW → HTTPS WWW slash → asosiy URL
+```
+
+To‘g‘ri:
+
+```text
+Har qanday noto‘g‘ri URL → bevosita asosiy URL
+```
+
+Agar `.htaccess` mavjud bo‘lsa:
+
+* mavjud rewrite qoidalarini buzma;
+* framework routing ishlashini saqla;
+* redirect qoidalarini to‘g‘ri tartibda joylashtir;
+* redirect loop hosil qilma;
+* query string’lar bilan noto‘g‘ri redirect yaratma.
+
+Agar sayt Nginx’da ishlashi mumkin bo‘lsa, loyiha ichida alohida Nginx konfiguratsiya namunasi yarat:
+
+```text
+nginx-canonical-example.conf
+```
+
+Bu faylni avtomatik ishlaydigan loyiha kodi sifatida ulamagin. Faqat serverga joylashtirish uchun namuna sifatida tayyorla.
+
+### 5. `/index.php`, `/index.html` va `/home` nusxalarini tuzat
+
+Quyidagi URL’lar mavjudligini tekshir:
+
+```text
+/index.php
+/index.html
+/home
+/main
+/default
+```
+
+Agar ular bosh sahifadagi kontentni takrorlasa, asosiy sahifaga `301` redirect qil.
+
+Masalan:
+
+```text
+https://ascona.uz/index.php → https://ascona.uz/
+https://ascona.uz/index.html → https://ascona.uz/
+https://ascona.uz/home → https://ascona.uz/
+```
+
+Lekin frameworkning ichki `index.php` faylini o‘chirib yuborma. Faqat brauzer orqali `/index.php` sifatida ochiladigan URL’ni redirect qil.
+
+### 6. Trailing slash holatini tekshir
+
+Bir xil ichki sahifa slash bilan ham, slashsiz ham `200 OK` bermasligi kerak.
+
+Masalan, quyidagi ikkita URL’dan bittasi asosiy bo‘lsin:
+
+```text
+https://ascona.uz/xizmatlar
+https://ascona.uz/xizmatlar/
+```
+
+Loyihaning mavjud URL uslubini aniqlab, barcha sahifalar uchun bir xil qoida qo‘lla.
+
+Asosiy sahifa har doim:
+
+```text
+https://ascona.uz/
+```
+
+ko‘rinishida bo‘lsin.
+
+Redirect qoidasini yaratishda statik fayllar va papkalarni buzma:
+
+* CSS;
+* JS;
+* rasmlar;
+* fontlar;
+* upload fayllari;
+* admin panel resurslari.
+
+### 7. Til URL’larini tekshir
+
+Agar sayt ko‘p tilli bo‘lsa, quyidagi URL’larni tekshir:
+
+```text
+/
+ /uz
+ /ru
+ /en
+```
+
+Aniqla:
+
+* `/` qaysi tilni ko‘rsatadi;
+* `/uz` va `/ru` alohida kontentmi;
+* ular bir xil sahifani takrorlayaptimi;
+* hreflang mavjudmi;
+* canonical va hreflang bir-biriga zid emasmi.
+
+Agar til sahifalari alohida indekslanishi kerak bo‘lsa, har biri self-canonical bo‘lsin.
+
+Masalan:
+
+```html
+<link rel="canonical" href="https://ascona.uz/ru/">
+<link rel="alternate" hreflang="ru" href="https://ascona.uz/ru/">
+<link rel="alternate" hreflang="uz" href="https://ascona.uz/uz/">
+<link rel="alternate" hreflang="x-default" href="https://ascona.uz/">
+```
+
+`/ru` sahifasining canonical’i bosh sahifaga qo‘yilmasin, agar ruscha sahifa alohida indekslanishi kerak bo‘lsa.
+
+Agar til URL’lari bir xil kontentning keraksiz nusxasi bo‘lsa, ularni to‘g‘ri redirect yoki canonical orqali birlashtir.
+
+### 8. Open Graph teglarini tekshir
+
+Quyidagi tegni top:
+
+```html
+<meta property="og:url">
+```
+
+Asosiy sahifada:
+
+```html
+<meta property="og:url" content="https://ascona.uz/">
+```
+
+bo‘lishi kerak.
+
+`og:url` va canonical bir xil URL’ni ko‘rsatsin.
+
+Quyidagi noto‘g‘ri holatlarni tuzat:
+
+* HTTP URL;
+* `www` versiya;
+* boshqa domen;
+* `/index.php`;
+* `/home`;
+* dinamik noto‘g‘ri host;
+* query parametrli URL.
+
+### 9. Structured data’ni tekshir
+
+Loyihadagi barcha JSON-LD bloklarini qidir:
+
+```text
+application/ld+json
+```
+
+Quyidagi maydonlarni tekshir:
+
+```json
+"url"
+"@id"
+"sameAs"
+"logo"
+"mainEntityOfPage"
+```
+
+`Organization`, `LocalBusiness`, `WebSite`, `WebPage` va boshqa schema bloklaridagi domen canonical domen bilan mos bo‘lsin.
+
+Masalan:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "url": "https://ascona.uz/"
+}
+```
+
+Eski domen, test domen, localhost, HTTP yoki noto‘g‘ri `www` versiyalarini tuzat.
+
+### 10. Ichki havolalarni tekshir
+
+Butun loyiha bo‘ylab bosh sahifaga berilgan havolalarni tekshir:
+
+```html
+<a href="/">
+<a href="https://ascona.uz">
+<a href="http://ascona.uz">
+<a href="/index.php">
+<a href="/home">
+```
+
+Logotip, menyu va footer ichidagi bosh sahifa havolalari bitta versiyadan foydalansin.
+
+Eng maqbul variant:
+
+```html
+<a href="https://ascona.uz/">
+```
+
+yoki frameworkning to‘g‘ri base URL helper’i.
+
+Ichki havolalarda quyidagilar qolmasin:
+
+```text
+http://ascona.uz
+https://www.ascona.uz
+/index.php
+/home
+```
+
+Agar `base_url`, `APP_URL`, `site_url` yoki shunga o‘xshash config mavjud bo‘lsa, uni quyidagiga mosla:
+
+```text
+https://ascona.uz
+```
+
+Framework talabiga qarab oxiridagi slashni to‘g‘ri tanla.
+
+### 11. Sitemap’ni tekshir
+
+Quyidagi fayllarni qidir:
+
+```text
+sitemap.xml
+sitemap_index.xml
+sitemap generator
+```
+
+Sitemap’da bosh sahifa aynan quyidagicha bo‘lsin:
+
+```xml
+<url>
+    <loc>https://ascona.uz/</loc>
+</url>
+```
+
+Sitemap’dan quyidagi URL’larni olib tashla:
+
+```text
+http://ascona.uz/
+https://www.ascona.uz/
+https://ascona.uz/index.php
+https://ascona.uz/home
+```
+
+Sitemap’da:
+
+* faqat canonical URL’lar bo‘lsin;
+* redirect bo‘ladigan URL’lar bo‘lmasin;
+* `noindex` sahifalar bo‘lmasin;
+* query parametrli URL’lar bo‘lmasin;
+* eski domenlar bo‘lmasin;
+* lokal yoki test manzillar bo‘lmasin.
+
+Agar sitemap avtomatik yaratilsa, generator kodini tuzat.
+
+### 12. Robots sozlamalarini tekshir
+
+`robots.txt` faylini tekshir.
+
+Asosiy sahifa Googlebot uchun ochiq bo‘lsin.
+
+Quyidagi xavfli qoidalar mavjud emasligini tekshir:
+
+```text
+Disallow: /
+```
+
+yoki asosiy sahifani tasodifan bloklaydigan boshqa qoidalar.
+
+Sitemap manzili to‘g‘ri ko‘rsatilgan bo‘lsin:
+
+```text
+Sitemap: https://ascona.uz/sitemap.xml
+```
+
+Butun loyiha bo‘ylab quyidagilarni qidir:
+
+```html
+<meta name="robots" content="noindex">
+```
+
+Shuningdek server kodida quyidagi header mavjudligini tekshir:
+
+```text
+X-Robots-Tag: noindex
+```
+
+Asosiy sahifada `noindex` bo‘lmasin.
+
+Admin, login va texnik sahifalarning mavjud `noindex` sozlamalarini zaruratsiz o‘zgartirma.
+
+### 13. Eski yoki boshqa domenlarni qidir
+
+Butun loyiha bo‘ylab quyidagilarni qidir:
+
+* eski domen;
+* boshqa mijoz domeni;
+* test domen;
+* `localhost`;
+* lokal IP;
+* `http://`;
+* noto‘g‘ri `www`;
+* boshqa saytga canonical;
+* boshqa saytga `og:url`;
+* boshqa saytga schema URL.
+
+Agar loyiha boshqa saytdan nusxa olingan bo‘lsa, eski domenning barcha SEO bilan bog‘liq izlarini yangi domen bilan almashtir.
+
+Lekin tashqi xizmatlar havolalarini avtomatik almashtirma:
+
+* Telegram;
+* Instagram;
+* Facebook;
+* Google Maps;
+* tashqi API;
+* CDN;
+* to‘lov xizmatlari.
+
+Faqat aynan saytning domeniga tegishli noto‘g‘ri URL’larni tuzat.
+
+### 14. Kontent takrorlanishini tekshir
+
+Google ushbu sahifani boshqa sahifa yoki boshqa sayt nusxasi deb hisoblashiga sabab bo‘lishi mumkin bo‘lgan holatlarni tekshir:
+
+* title boshqa sayt bilan bir xil;
+* meta description boshqa sayt bilan bir xil;
+* H1 umumiy va juda qisqa;
+* bosh sahifa matni boshqa loyihadan ko‘chirilgan;
+* kontakt ma’lumotlari boshqa saytga tegishli;
+* kompaniya nomi boshqa loyihadan qolgan;
+* shahar va xizmat nomlari noto‘g‘ri;
+* footer matni boshqa domen bilan bir xil;
+* schema ichida boshqa kompaniya ko‘rsatilgan.
+
+Muammo topilsa, texnik jihatdan tuzatish mumkin bo‘lgan joylarni tuzat.
+
+Kontentni o‘zingdan to‘liq qayta yozma. Agar matnni unikal qilish uchun biznesga oid ma’lumot yetishmasa, hisobotda aniq ko‘rsat:
+
+```text
+Bu bo‘lim uchun unikal matn kerak.
+```
+
+### 15. Xavfsizlik talablari
+
+Quyidagilarga zarar yetkazma:
+
+* sayt dizayni;
+* admin panel;
+* autentifikatsiya;
+* formalar;
+* Telegram integratsiyasi;
+* analitika;
+* Google Ads conversion tracking;
+* Google Tag Manager;
+* ma’lumotlar bazasi;
+* CSS va JavaScript;
+* mobil versiya;
+* mavjud URL routing;
+* rasm va fayl yuklash funksiyalari.
+
+Google Analytics, Google Ads va Tag Manager kodlarini o‘chirib yuborma.
+
+Canonical tuzatish paytida `<head>` ichidagi boshqa meta-teglarni buzma.
+
+### 16. Backup yarat
+
+O‘zgartiriladigan har bir faylning backup nusxasini yarat.
+
+Masalan:
+
+```text
+.htaccess.backup
+header.php.backup
+app.php.backup
+```
+
+Agar loyiha Git bilan ishlasa, mavjud Git tarixini buzma.
+
+Keraksiz backup fayllar production serverga yuklanmasligi uchun yakuniy hisobotda ularni serverga yuklamaslik haqida ogohlantir.
+
+### 17. Lokal testlar
+
+Imkon qadar lokal muhitda quyidagilarni tekshir:
+
+* sayt ochilishi;
+* bosh sahifa HTML’i;
+* canonical soni;
+* canonical qiymati;
+* `og:url`;
+* JSON-LD;
+* sitemap;
+* robots.txt;
+* redirect qoidalarining sintaksisi;
+* PHP sintaksisi;
+* framework route’lari.
+
+PHP fayllari o‘zgartirilsa, syntax check bajar:
+
+```bash
+php -l path/to/file.php
+```
+
+Apache `.htaccess` qoidalarini tekshirayotganda redirect loop xavfini alohida tekshir.
+
+Lokal muhit HTTPS yoki haqiqiy domenni to‘liq simulyatsiya qilmasa, buni hisobotda yoz.
+
+### 18. Serverga joylashtirish uchun aniq yo‘riqnoma ber
+
+Men o‘zgartirilgan fayllarni serverga o‘zim yuklayman.
+
+Shuning uchun ish tugagach, quyidagilarni aniq yoz:
+
+1. Qaysi fayllar serverga yuklanadi.
+2. Qaysi papkaga yuklanadi.
+3. Qaysi fayllarning eski nusxasini saqlash kerak.
+4. `.env` yoki config’da nimani o‘zgartirish kerak.
+5. `.htaccess` almashtiriladimi yoki faqat ayrim qatorlar qo‘shiladimi.
+6. Cache tozalash kerakmi.
+7. Framework command bajarish kerakmi.
+8. Serverda qanday test qilish kerak.
+9. Muammo bo‘lsa qanday rollback qilish kerak.
+
+Agar Laravel bo‘lsa, zaruratga qarab quyidagi komandalarni ko‘rsat:
+
+```bash
+php artisan optimize:clear
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+```
+
+Faqat haqiqatda kerak bo‘lgan komandalarni tavsiya qil.
+
+Agar CodeIgniter bo‘lsa, cache papkasi va `base_url` sozlamalarini tekshir.
+
+Agar WordPress bo‘lsa, WordPress Address, Site Address va cache plaginlarini hisobga ol.
+
+### 19. Serverga joylashtirilgandan keyingi testlar
+
+Hisobotda quyidagi komandalarni tayyor ko‘rinishda ber:
+
+```bash
+curl -I http://ascona.uz/
+curl -I http://www.ascona.uz/
+curl -I https://www.ascona.uz/
+curl -I https://ascona.uz/
+curl -I https://ascona.uz/index.php
+curl -I https://ascona.uz/index.html
+curl -I https://ascona.uz/home
+```
+
+Kutiladigan natija:
+
+```text
+https://ascona.uz/ → 200 OK
+```
+
+Boshqa asosiy sahifa nusxalari:
+
+```text
+301 → https://ascona.uz/
+```
+
+Shuningdek quyidagilarni tekshirish bo‘yicha yo‘riqnoma ber:
+
+```bash
+curl -s https://ascona.uz/ | grep -i canonical
+curl -s https://ascona.uz/ | grep -i "og:url"
+curl -s https://ascona.uz/robots.txt
+curl -s https://ascona.uz/sitemap.xml
+```
+
+Asosiy sahifada canonical faqat bir marta chiqishi kerak.
+
+### 20. Yakuniy hisobot formati
+
+Ish tugagach quyidagi formatda hisobot ber:
+
+## Aniqlangan muammo
+
+Muammoning aniq sababi.
+
+## Tanlangan canonical URL
+
+```text
+https://ascona.uz/
+```
+
+## O‘zgartirilgan fayllar
+
+Har bir fayl va undagi o‘zgarish.
+
+## Yaratilgan backup fayllar
+
+Backup fayllar ro‘yxati.
+
+## Canonical tuzatish
+
+Oldingi holat va yangi holat.
+
+## Redirect tuzatish
+
+Qaysi URL qayerga redirect qilinadi.
+
+## Sitemap holati
+
+Nimalar tuzatildi.
+
+## Robots holati
+
+Indekslashga to‘sqinlik qiluvchi holat bor yoki yo‘qligi.
+
+## Ichki havolalar
+
+Qaysi noto‘g‘ri havolalar tuzatildi.
+
+## Structured data va Open Graph
+
+Qanday URL’lar tuzatildi.
+
+## Kontent bo‘yicha xavflar
+
+Takroriy kontent mavjud yoki mavjud emas.
+
+## Serverga yuklanadigan fayllar
+
+Aniq ro‘yxat va joylashuvi.
+
+## Serverda bajariladigan komandalar
+
+Faqat zarur komandalar.
+
+## Serverdagi tekshiruvlar
+
+Tayyor `curl` komandalar.
+
+## Rollback rejasi
+
+Muammo yuzaga kelsa eski holatga qaytarish tartibi.
+
+## Search Console bo‘yicha keyingi qadamlar
+
+Serverga fayllar yuklanib, testlar muvaffaqiyatli tugagach:
+
+1. Google Search Console’ni ochish.
+2. `https://ascona.uz/` URL’ini URL Inspection orqali tekshirish.
+3. Live URL test qilish.
+4. Canonical holatini tekshirish.
+5. “Запросить индексирование” tugmasini bosish.
+6. Agar mavjud bo‘lsa, muammo hisobotida “Подтвердить исправление” tugmasini bosish.
+
+## Muhim cheklovlar
+
+* Serverga o‘zing ulanma.
+* Production fayllarni o‘zing yuklama.
+* Domen yoki DNS sozlamalarini o‘zgartirma.
+* Ishlayotgan funksiyalarni buzma.
+* Dizaynni o‘zgartirma.
+* Faqat canonical teg qo‘shish bilan vazifani tugallangan deb hisoblama.
+* Redirect, sitemap, robots, Open Graph, schema va ichki havolalarni ham tekshir.
+* Muammoning taxminiy emas, koddan topilgan aniq sababini hisobotda yoz.
+* O‘zgarishlarni bevosita loyiha fayllarida amalga oshir.
+* Har bir o‘zgartirilgan faylni yakuniy hisobotda sanab o‘t.
+* Nima uchun har bir o‘zgarish kiritilganini tushuntir.
+
+Vazifani hozir boshlagin: avval loyiha strukturasini tahlil qil, muammo sababini top, keyin xavfsiz tuzatishlarni amalga oshir.
